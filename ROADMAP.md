@@ -23,8 +23,8 @@ owner's to say. Since the release, at their word (2026-10-16): a pass through th
 a user with the bugs it found fixed, and text in sketches (DEC-102); a comparison of every
 feature with Inventor's, with what it showed was missing filled in (the section "After 0.1.0");
 at their word on 2026-10-20, Optimize Shape (the section of that name); and, at their word on
-2026-11-03, everything on the menu (the section of that name). 0.2.0 is what these come to: ready,
-and its tag and publishing are the owner's step (DEC-143).
+2026-11-03, everything on the menu (the section of that name). 0.2.0 is what these come to, published
+on the owner's word on 2026-11-30 (DEC-143).
 
 **M10** agent-native workflow was started on the owner's confirmation of M9 (2026-10-12),
 completed and confirmed the same day: a versioned schema

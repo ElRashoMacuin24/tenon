@@ -4824,7 +4824,8 @@ one. Format version 2 and the command schema's version 1 stand, since all that w
 by their rules. What an older build does with a new file is in docs/file-format.md and the release
 notes.
 
-**The heading says it is not out.** The changelog's section is headed "(not yet released)" and the
+**Published** on the owner's word ("go ahead and publish it", 2026-11-30), with View > Origin Planes and
+Work Planes added first at their word in the same message. **Until then the heading said it was not out.** The changelog's section is headed "(not yet released)" and the
 README says 0.1.0 is the latest until it is published. Publishing is the owner's step, as in DEC-101:
 a commit dates the heading and rewrites that line, a tag `v0.2.0` makes the draft from the release
 workflow, and a person publishes it.
