@@ -93,6 +93,9 @@ views and Baseline and Ordinate dimensions.
 - **Constrain** gains Tangent and Symmetry, with offsets and angles typed. **Place** follows the pointer until
   Esc or a right-click. **Delete Features** says what goes with a feature. **Visibility** shows or hides a
   sketch or work feature.
+- **View > Origin Planes** shows the XY, XZ and YZ planes whenever you want them, not only while a sketch
+  waits for its plane, and one of them clicked goes into a panel that takes a plane, such as Work Plane.
+  **View > Work Planes** hides or shows every work plane at once. Both are kept for next time.
 
 ### Sheet metal
 

@@ -13,6 +13,8 @@ pub struct Settings {
     pub show_cube: Option<bool>,
     pub show_navbar: Option<bool>,
     pub show_browser: Option<bool>,
+    pub show_origin_planes: Option<bool>,
+    pub show_work_planes: Option<bool>,
     pub autoproject: Option<bool>,
     /// Where the stress programs are, when the user chose (otherwise they are looked for).
     pub gmsh: Option<PathBuf>,
@@ -44,6 +46,8 @@ impl Workbench {
             show_cube: Some(c.show_cube),
             show_navbar: Some(c.show_navbar),
             show_browser: Some(c.show_browser),
+            show_origin_planes: Some(c.show_origin_planes),
+            show_work_planes: Some(c.show_work_planes),
             autoproject: Some(c.autoproject),
             gmsh: chosen(&c.programs[0]),
             ccx: chosen(&c.programs[1]),
@@ -57,6 +61,8 @@ impl Workbench {
             (s.show_cube, &mut c.show_cube),
             (s.show_navbar, &mut c.show_navbar),
             (s.show_browser, &mut c.show_browser),
+            (s.show_origin_planes, &mut c.show_origin_planes),
+            (s.show_work_planes, &mut c.show_work_planes),
             (s.autoproject, &mut c.autoproject),
         ] {
             if let Some(v) = kept {

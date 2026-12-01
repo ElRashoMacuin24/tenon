@@ -468,7 +468,7 @@ impl Workbench {
             }
             self.sketch3d_wires(ui, rect, t);
         }
-        if self.pick_plane || self.primitive_wants_plane() {
+        if self.pick_plane || self.primitive_wants_plane() || (self.chrome.show_origin_planes && !self.in_assembly()) {
             self.draw_origin_planes(ui, rect, self.view.plane_hover, t);
         }
         self.primitive_overlay(ui, rect, t);
@@ -623,7 +623,8 @@ impl Workbench {
             .min_by(|a, b| a.1.total_cmp(&b.1))
     }
 
-    /// While Start 2D Sketch waits: the origin planes, the one under the pointer highlighted.
+    /// The origin planes, the one under the pointer highlighted: while Start 2D Sketch waits, or
+    /// when View > Origin Planes shows them.
     fn draw_origin_planes(&self, ui: &Ui, rect: Rect, hover: Option<OriginPlane>, t: &Tokens) {
         let half = self.origin_plane_half();
         let (w, h) = (f64::from(rect.width()), f64::from(rect.height()));
@@ -754,6 +755,7 @@ impl Workbench {
     fn model_pointer(&mut self, ui: &Ui, resp: &egui::Response, rect: Rect) {
         self.view.work_hover = None;
         self.view.ucs_hover = None;
+        self.view.plane_hover = None;
         // Selection box: a left drag with no navigation tool.
         if resp.drag_started_by(egui::PointerButton::Primary) && self.left_drag_tool(ui) == Nav::Select {
             self.view.box_start = ui.input(|i| i.pointer.press_origin());

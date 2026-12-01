@@ -49,6 +49,7 @@ Intel Macs and other systems: build Tenon from its source ([setup.md](https://gi
 | Look along a side | Click a face or an edge of the orientation cube (top right) |
 | The whole part, from three-quarters | F6 (Home View) |
 | The view before | F5 |
+| See the origin planes, or hide every work plane at once | View > Visibility: **Origin Planes**, **Work Planes** (each kept for next time; a shown origin plane is clicked into a panel that takes a plane) |
 
 Right-click in the view for the **radial menu**: the commands you are most likely to want
 next, by a flick of the mouse. (The flat pattern has none: what there is to do there is on its tab. A

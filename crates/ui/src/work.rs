@@ -203,7 +203,9 @@ impl WorkPanel {
                 "Work Plane: click three points (work points, sketch points, the centre of a circle, the origin), then OK."
             }
             (WorkMethod::SquareToCurve, _) => "Work Plane: click a curve of a 3D sketch, nearer the end it goes through, then OK.",
-            (_, "Work Plane") => "Work Plane: click a face or plane (origin planes are in the browser), set the offset, then OK.",
+            (_, "Work Plane") => {
+                "Work Plane: click a face or plane (origin planes are in the browser, or in the view with View > Origin Planes), set the offset, then OK."
+            }
             (_, "Work Axis") => "Work Axis: click an edge, a cylinder, an axis or a line of a 3D sketch, then OK.",
             (WorkMethod::PointAt, _) => "Work Point: click a point of a sketch or a corner of the part, then OK.",
             (WorkMethod::UcsOffset, _) => {
@@ -410,7 +412,7 @@ impl Workbench {
         };
         for (id, g) in &self.scene.work {
             // (A hidden one is picked from the browser, not in the view.)
-            if !self.work_visible(*id) {
+            if !self.work_drawn(*id) {
                 continue;
             }
             match g {
@@ -605,8 +607,8 @@ impl Workbench {
         let color = t.tint_work;
         for (id, g) in &self.scene.work {
             let hot = self.view.work_hover == Some(*id) || picked.contains(id);
-            // (Hidden from the browser: not drawn, unless the open panel uses it.)
-            if !hot && !self.work_visible(*id) {
+            // (Hidden from the browser or the View tab: not drawn, unless the open panel uses it.)
+            if !hot && !self.work_drawn(*id) {
                 continue;
             }
             let name = self.work_label(*id, g);
@@ -639,6 +641,13 @@ impl Workbench {
     /// Whether a work feature is shown: unless the user hid it (DEC-106).
     pub(crate) fn work_visible(&self, id: FeatureId) -> bool {
         self.document().feature(id).is_none_or(|f| f.visible != Some(false))
+    }
+
+    /// Whether a work feature is drawn and can be clicked in the view: shown, and for a work plane,
+    /// work planes not hidden all together from the View tab.
+    pub(crate) fn work_drawn(&self, id: FeatureId) -> bool {
+        self.work_visible(id)
+            && (self.chrome.show_work_planes || !self.document().feature(id).is_some_and(|f| matches!(f.kind, FeatureKind::WorkPlane(_))))
     }
 
     /// Work features the open panel refers to (to highlight them).

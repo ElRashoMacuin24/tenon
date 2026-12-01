@@ -357,6 +357,23 @@ pub const RIBBON: &[RibbonTab] = &[
                 ],
             },
             RibbonPanel {
+                title: "Visibility",
+                commands: &[
+                    small(
+                        "view.origin_planes",
+                        "Origin Planes",
+                        "Show or hide the XY, XZ and YZ planes in the view, to see them and to click one for a panel that takes a plane",
+                        Icon::Plane,
+                    ),
+                    small(
+                        "view.work_planes",
+                        "Work Planes",
+                        "Show or hide every work plane in the view at once (each one's own Visibility still counts)",
+                        Icon::Plane,
+                    ),
+                ],
+            },
+            RibbonPanel {
                 title: "Windows",
                 commands: &[
                     small("view.browser", "Browser", "Show or hide the model browser", Icon::Browser),

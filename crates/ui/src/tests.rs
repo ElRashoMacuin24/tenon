@@ -3031,3 +3031,80 @@ fn a_work_plane_is_made_through_three_points_picked() {
     let r = 1.0 / 3f64.sqrt();
     assert!(frame.z().near(Vec3::new(-r, -r, r), 1e-9), "{:?}", frame.z());
 }
+
+#[test]
+fn origin_and_work_planes_are_shown_and_hidden_from_the_view_tab() {
+    use tenon_model::{OriginPlane, PlaneRef};
+    let mut wb = Workbench::headless(Box::new(OcctKernel::new()));
+    let mut d = Driver::new(vec2(1400.0, 860.0));
+    d.settle(&mut wb);
+    let ribbon = |d: &mut Driver, wb: &mut Workbench, id: &str| {
+        let tab = d.text_pos("View").expect("the View tab");
+        d.click(wb, tab);
+        d.settle(wb);
+        let at = pressable(d, &format!("ribbon {id}"));
+        d.click(wb, at);
+        d.settle(wb);
+    };
+    // (Written in the view itself, not in the browser beside it.)
+    fn drawn(d: &Driver, wb: &Workbench, label: &str) -> bool {
+        fn walk(s: &egui::Shape, label: &str, r: Rect) -> bool {
+            match s {
+                egui::Shape::Text(t) => t.galley.text() == label && r.contains(t.pos),
+                egui::Shape::Vec(v) => v.iter().any(|x| walk(x, label, r)),
+                _ => false,
+            }
+        }
+        d.shapes.iter().any(|c| walk(&c.shape, label, wb.view.rect))
+    }
+    // Hidden at first: they are drawn while Start 2D Sketch waits for one.
+    assert!(!drawn(&d, &wb, "XY Plane"));
+
+    // Work Plane open, a click where the XY plane would be takes nothing while it is hidden.
+    let half = wb.origin_plane_half();
+    let on_xy = on_screen(&wb, tenon_geom::Vec3::new(0.5 * half, -0.5 * half, 0.0));
+    assert_eq!(wb.origin_plane_at(on_xy, wb.view.rect).map(|p| p.0), Some(OriginPlane::XY), "nothing nearer at that point");
+    wb.run_ui("work.plane").unwrap();
+    d.settle(&mut wb);
+    d.frame(&mut wb, vec![egui::Event::PointerMoved(on_xy)]);
+    d.click(&mut wb, on_xy);
+    d.settle(&mut wb);
+    let picked = |wb: &Workbench| match &wb.panel {
+        Some(Panel::Work(w)) => w.a.clone(),
+        _ => panic!("the Work Plane panel is open: {}", wb.status()),
+    };
+    assert_eq!(picked(&wb), None);
+
+    // View > Origin Planes: all three drawn, and a click takes the one under the pointer.
+    ribbon(&mut d, &mut wb, "view.origin_planes");
+    assert!(wb.chrome.show_origin_planes, "{}", wb.status());
+    assert!(["XY Plane", "XZ Plane", "YZ Plane"].iter().all(|l| drawn(&d, &wb, l)), "{:?}", d.texts());
+    d.frame(&mut wb, vec![egui::Event::PointerMoved(on_xy)]);
+    d.click(&mut wb, on_xy);
+    d.settle(&mut wb);
+    assert_eq!(picked(&wb), Some(PlaneRef::Origin(OriginPlane::XY)), "{}", wb.status());
+    d.tap(&mut wb, egui::Key::Escape);
+    d.settle(&mut wb);
+
+    // View > Work Planes: every work plane hidden at once, and not under the pointer, while each
+    // keeps its own Visibility; shown again the same way.
+    let wp = FeatureId(wb.exec("work.plane", json!({ "base": "xy", "distance": 30 })).unwrap()["feature"].as_u64().unwrap() as u32);
+    d.settle(&mut wb);
+    let rect = wb.view.rect;
+    let on_wp = on_screen(&wb, tenon_geom::Vec3::new(0.0, 0.0, 30.0));
+    assert!(wb.work_at(on_wp, rect, true, false).is_some() && drawn(&d, &wb, "Work Plane1"));
+    ribbon(&mut d, &mut wb, "view.work_planes");
+    assert!(!wb.chrome.show_work_planes, "{}", wb.status());
+    assert!(wb.work_at(on_wp, rect, true, false).is_none() && !drawn(&d, &wb, "Work Plane1"));
+    assert!(wb.work_visible(wp), "its own Visibility is untouched");
+    ribbon(&mut d, &mut wb, "view.work_planes");
+    assert!(wb.work_at(on_wp, rect, true, false).is_some() && drawn(&d, &wb, "Work Plane1"));
+
+    // Kept with Application Options, as the cube and the browser are.
+    ribbon(&mut d, &mut wb, "view.work_planes");
+    let kept = wb.settings();
+    assert_eq!((kept.show_origin_planes, kept.show_work_planes), (Some(true), Some(false)));
+    let mut again = Workbench::without_kernel();
+    again.apply_settings(&crate::settings::Settings::from_text(&kept.to_text()));
+    assert!(again.chrome.show_origin_planes && !again.chrome.show_work_planes);
+}

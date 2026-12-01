@@ -578,6 +578,7 @@ What auditors of the program found ahead of 0.2.0, fixed, each with the test tha
 | A 3D path typed along an axis is held to it; what cannot be, says so | done | `a_path_typed_axis_by_axis_is_held_to_its_axes`, `a_path_typed_from_the_origin_stays_on_what_was_sketched_there`, `wrap_to_face_says_why_the_side_of_a_slanted_sweep_is_not_round`, `a_flange_on_a_ring_rolled_with_other_pieces_says_why_it_has_no_flat_pattern`, `a_set_is_refused_on_a_view_turned_on_the_sheet`, `an_auxiliary_view_stays_on_the_paper` |
 | A face's name comes through a client that reads numbers as doubles | done | DEC-141. `a_face_s_name_comes_through_a_client_that_reads_numbers_as_doubles` |
 | The docs in the archive link to what is in it | done | `every_link_in_the_packaged_docs_leads_to_what_is_packaged`. Gap: the examples' READMEs show pictures the archive leaves out (15 MB) |
+| The origin planes shown, and every work plane hidden, from the View tab, kept for next time (the owner, 2026-11-30: "you should be able to toggle a plane view so you can see planes") | done | `origin_and_work_planes_are_shown_and_hidden_from_the_view_tab`, by real input: hidden at first; a click where the XY plane is takes nothing; View > Origin Planes draws all three and the click puts XY into Work Plane; View > Work Planes hides a work plane from the view and the pointer and leaves its own Visibility; both kept in Application Options |
 
 ## Experimental: native kernel
 

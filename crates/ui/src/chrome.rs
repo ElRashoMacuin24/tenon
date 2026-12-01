@@ -43,6 +43,11 @@ pub(crate) struct Chrome {
     pub show_browser: bool,
     pub show_cube: bool,
     pub show_navbar: bool,
+    /// The origin planes drawn in the view (View > Origin Planes), not only while a sketch's plane
+    /// is being picked.
+    pub show_origin_planes: bool,
+    /// Work planes drawn in the view (View > Work Planes), those each shown on its own (DEC-106).
+    pub show_work_planes: bool,
     pub origin_open: bool,
     pub bodies_open: bool,
     /// Browser rows opened to show their children (a feature's sketch).
@@ -115,6 +120,8 @@ impl Default for Chrome {
             show_browser: true,
             show_cube: true,
             show_navbar: true,
+            show_origin_planes: false,
+            show_work_planes: true,
             origin_open: false,
             bodies_open: false,
             expanded: BTreeSet::new(),
@@ -1132,6 +1139,8 @@ impl Workbench {
                 ui.strong("Display");
                 ui.checkbox(&mut self.chrome.show_cube, "Orientation cube");
                 ui.checkbox(&mut self.chrome.show_navbar, "Navigation bar");
+                ui.checkbox(&mut self.chrome.show_origin_planes, "Origin planes");
+                ui.checkbox(&mut self.chrome.show_work_planes, "Work planes");
                 ui.checkbox(&mut self.chrome.show_browser, "Model browser");
                 ui.add_space(6.0);
                 ui.strong("Sketch");

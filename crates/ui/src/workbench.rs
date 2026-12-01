@@ -597,6 +597,22 @@ impl Workbench {
             "view.browser" => self.chrome.show_browser = !self.chrome.show_browser,
             "view.cube" => self.chrome.show_cube = !self.chrome.show_cube,
             "view.navbar" => self.chrome.show_navbar = !self.chrome.show_navbar,
+            "view.origin_planes" => {
+                self.chrome.show_origin_planes = !self.chrome.show_origin_planes;
+                self.set_status(if self.chrome.show_origin_planes {
+                    "Origin planes shown: a panel that takes a plane takes one clicked. View > Origin Planes hides them."
+                } else {
+                    "Origin planes hidden. View > Origin Planes shows them."
+                });
+            }
+            "view.work_planes" => {
+                self.chrome.show_work_planes = !self.chrome.show_work_planes;
+                self.set_status(if self.chrome.show_work_planes {
+                    "Work planes shown, but for those hidden from the browser."
+                } else {
+                    "Work planes hidden, but for one an open panel uses. View > Work Planes shows them."
+                });
+            }
             "view.style" => {
                 self.view.style = match self.view.style {
                     VisualStyle::ShadedEdges => VisualStyle::Shaded,

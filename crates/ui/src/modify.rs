@@ -1005,7 +1005,22 @@ impl Workbench {
             let (o, d) = self.view.camera.ray(x, y, w, h);
             pick_face_in(tree.as_deref(), &meshes, o, d).map(|f| Pick::Face { body: f.body, face: f.face }).filter(|p| self.referable(*p, wants))
         });
+        // An origin plane shown from the View tab, where nothing of the part is in front of it.
+        let origin = (planes && hover.is_none() && self.chrome.show_origin_planes).then(|| resp.hover_pos()).flatten().and_then(|p| {
+            let (plane, at) = self.origin_plane_at(p, rect)?;
+            let (x, y, w, h) = (f64::from(p.x - rect.left()), f64::from(p.y - rect.top()), f64::from(rect.width()), f64::from(rect.height()));
+            let (o, d) = self.view.camera.ray(x, y, w, h);
+            pick_face_in(tree.as_deref(), &meshes, o, d).is_none_or(|f| (f.point - o).dot(d) > at).then_some(plane)
+        });
+        drop(meshes);
         self.view.hover = hover;
+        if let Some(plane) = origin {
+            self.view.plane_hover = Some(plane);
+            if resp.clicked() {
+                self.pick_reference(Reference::Plane(plane));
+            }
+            return true;
+        }
         if resp.clicked()
             && let Some(p) = hover
         {
