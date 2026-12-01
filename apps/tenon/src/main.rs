@@ -150,7 +150,11 @@ fn parse_size(s: &str) -> Option<[f32; 2]> {
 /// The drawing templates that come with Tenon: beside the program (Windows), beside the
 /// folder it is in (Linux's `bin`, macOS's `Tenon.app`), or in a checkout's assets.
 fn templates_dir() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?;
+    templates_near(&std::env::current_exe().ok()?)
+}
+
+/// The templates for a program at `exe`, as [`templates_dir`] finds them.
+fn templates_near(exe: &Path) -> Option<PathBuf> {
     exe.ancestors()
         .skip(1)
         .take(5)
@@ -395,9 +399,20 @@ fn main() -> eframe::Result {
 mod tests {
     #[test]
     fn the_templates_that_come_with_tenon_are_found_from_the_program() {
-        // (Here, a checkout's: the test program is in target/<profile>/deps.)
-        let dir = super::templates_dir().expect("the templates");
+        // A checkout's, for the program cargo builds in target/<profile>. (Not from this test's own
+        // place: where cargo puts a test program changes from one version to the next.)
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+        let dir = super::templates_near(&root.join("target").join("debug").join("tenon")).expect("the templates");
         assert!(dir.join("ansi-b.tenondrw").is_file() && dir.join("iso-a3.tenondrw").is_file(), "{}", dir.display());
+        // And each archive's: beside the program on Windows, beside bin on Linux, beside Tenon.app
+        // on macOS, as xtask dist lays them out.
+        let top = std::env::temp_dir().join(format!("tenon-templates-{}", std::process::id()));
+        std::fs::create_dir_all(top.join("templates")).unwrap();
+        std::fs::write(top.join("templates").join("templates.json"), "[]").unwrap();
+        for exe in [top.join("tenon.exe"), top.join("bin").join("tenon"), top.join("Tenon.app").join("Contents").join("MacOS").join("tenon")] {
+            assert_eq!(super::templates_near(&exe), Some(top.join("templates")), "{}", exe.display());
+        }
+        let _ = std::fs::remove_dir_all(&top);
     }
 
     #[test]
