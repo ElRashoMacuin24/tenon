@@ -230,7 +230,9 @@ lines are removed by the kernel; this has not been taken apart further.
 ## Memory
 
 The whole benchmark run (every example rebuilt several times, three assemblies, the grid
-placed in memory) ends holding 140 to 180 MB, differing from run to run. An assembly holds each part's mesh
+placed in memory) ends holding 140 to 180 MB on Windows, differing from run to run, and about 250 MB
+on Linux. macOS says 700 to 850 MB for the same run, as it counts what its allocator keeps for later,
+so its budget is 1200 MB where the others' is 800. An assembly holds each part's mesh
 once, with what is said of each component's faces and edges moved to where it stands (the
 table above), and the same on the graphics card.
 

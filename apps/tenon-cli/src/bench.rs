@@ -436,6 +436,11 @@ fn drawing(rows: &mut Vec<Row>, make: Make, model: &str, file: &Path, budget: f6
     Ok(())
 }
 
+/// The most memory the run may hold at its end, MB. What macOS says a process holds counts what its
+/// allocator keeps for later: 700 to 850 MB on CI, where Linux says 250 and Windows 140 to 180 for
+/// the same run. A leak that grows with what is opened still shows on all three.
+const MEMORY_BUDGET: f64 = if cfg!(target_os = "macos") { 1200.0 } else { 800.0 };
+
 /// The memory this process holds, in megabytes, where the system says (the resident set).
 pub fn resident_mb() -> Option<f64> {
     let pid = std::process::id().to_string();
@@ -542,7 +547,7 @@ pub fn run(make: Make, examples: &Path, work: &Path) -> Result<Vec<Row>, String>
             what: "held at the end of all of the above",
             value: mb,
             unit: "MB",
-            budget: 800.0,
+            budget: MEMORY_BUDGET,
         });
     }
     Ok(rows)
